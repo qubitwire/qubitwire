@@ -1,0 +1,22 @@
+{
+  "name": "qubitwire",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "server": "node server/server.mjs",
+    "test": "node --test 'server/*.test.mjs'"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "gsap": "^3.15.1",
+    "viem": "^2.40.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  }
+}

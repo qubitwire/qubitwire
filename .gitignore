@@ -1,0 +1,7 @@
+.secrets/
+**/node_modules/
+web/dist/
+web/server/data/
+contracts/out/
+contracts/cache/
+contracts/broadcast/

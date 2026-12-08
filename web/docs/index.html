@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Qubitwire Docs · rules, data, proof</title>
+  <meta name="description" content="How Qubitwire reads quantum headlines, when it makes a call, how calls are scored, and how to check every record yourself." />
+  <meta name="theme-color" content="#FFF6EE" />
+  <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+</head>
+<body class="docs">
+  <header class="top solid">
+    <a class="logo" href="/"><img src="/mark.svg" alt="" width="26" height="26" />Qubitwire</a>
+    <nav>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/" data-link="x" hidden target="_blank" rel="noopener">X</a>
+      <a href="/" data-link="telegram" hidden target="_blank" rel="noopener">Telegram</a>
+      <a class="btn" href="/docs/#token" data-buy hidden target="_blank" rel="noopener">Buy</a>
+      <a class="btn" href="/app/">Open the wire</a>
+    </nav>
+  </header>
+
+  <div class="doc">
+    <nav class="toc" aria-label="Sections">
+      <a href="#what">What it is</a><a href="#sources">Data</a><a href="#agent">Agent</a><a href="#rules">Guardrails</a><a href="#score">Scoring</a><a href="#proof">Proof</a><a href="#api">API</a><a href="#token">Token</a><a href="#checked">Checked</a><a href="#limits">Limits</a><a href="#roadmap">Roadmap</a>
+    </nav>
+    <main>
+      <h1 class="doc-h">How Qubitwire works</h1>
+      <p class="doc-l">The rules, the data, the scoring and how to check every call yourself.</p>
+      <section id="what">
+        <h2>What Qubitwire is</h2>
+        <p>Qubitwire is an AI agent that watches one market sector, quantum computing. It reads public headlines, decides whether each one should move the company it is about, and publishes a BUY or SELL call on the matching Robinhood Chain stock token. Then it grades itself against the token price.</p>
+        <p>It claims no predictive edge. The scorecard shows whether its calls have worked so far, including when they have not. No quantum computer is involved in making them.</p>
+        <p>The agent itself places no trades and holds no funds. The terminal can swap a stock token for you on Uniswap v3, but only from your own wallet: you sign every approval and swap, and Qubitwire adds no fee.</p>
+      </section>
+
+      <section id="sources">
+        <h2>Data</h2>
+        <p><b>Headlines.</b> Google News RSS, checked every 5 minutes, for these searches: <span id="queries">loading…</span>. Titles open through Google News to the publisher. Qubitwire reads the headline only, not the article.</p>
+        <p><b>Prices.</b> Robinhood's stock token price API (<code>api.robinhood.com/rhj/prices</code>), read every minute. The price used is the midpoint of the token bid and ask. A quote with a missing side or a spread above 3% is not used.</p>
+        <p><b>Chain.</b> Block height and balances come from a public Robinhood Chain RPC. Holders of the token are rebuilt from its Transfer events, starting at the launch block. Token price and market cap come from the Pons API.</p>
+        <p><b>Tickers and contracts</b> (Robinhood Chain, chain id 4663). A token with the same symbol at another address is not this token.</p>
+        <div class="scroll"><table id="contracts"><tbody><tr><td>loading…</td></tr></tbody></table></div>
+      </section>
+
+      <section id="agent">
+        <h2>The agent</h2>
+        <p><b>Who decides.</b> Claude Sonnet 5.5, Anthropic's language model, reads every new headline about one of the ten companies within a minute of its arrival. It sees the headline, the other headlines on that company from the last 48 hours, the token price and its recent move, and its own last call on that ticker. It answers BUY, SELL or PASS, a conviction from 1 to 5, two sentences of reasoning and the risk that would make it wrong.</p>
+        <p><b>What becomes a call.</b> Only a BUY or SELL with conviction 3 or more, resting on at least one new headline, and allowed by the guardrails below. Everything else is a PASS. Every read, PASS included, is shown with its reasoning in the terminal and in <code>/api/state</code>.</p>
+        <p><b>What it is told.</b> PASS is the default. Recaps of price moves, opinion pieces and old stories reworded are not news. Quantum news rarely moves IBM, Google, Microsoft or Nvidia. Share offerings, short reports, probes, misses and delays are negative. If the price has already moved, the news is priced in.</p>
+        <p><b>Cost and limits.</b> Each read costs well under a cent of model time. The server stops at 100 reads a day; the terminal shows today's count and spend. If the model is unreachable, the keyword rules below make calls on their own, and each call shows which engine made it. Call #1 (IONQ, 7 Dec) was made by the keyword rules before the model came online.</p>
+      </section>
+
+      <section id="rules">
+        <h2>Guardrails and keyword rules</h2>
+        <p>These run in code around the model and cannot be talked past. The keyword tags are also shown to the model as a rough second opinion.</p>
+        <p id="limitText">loading…</p>
+        <ul>
+          <li><b>One company per headline.</b> A headline counts only if it names exactly one of the ten companies. IBM, Google, Microsoft and Nvidia also need the word quantum or qubit in it.</li>
+          <li><b>Fresh on arrival.</b> A headline counts only if Qubitwire saw it within <span data-l="arrivalMinutes">90</span> minutes of publication, so a restart never replays old news as new.</li>
+          <li><b>Triggered by new news.</b> A call opens only when a headline first seen in the last <span data-l="triggerMinutes">15</span> minutes takes the total over the line, so it is priced right after the news.</li>
+          <li><b>One story counts once.</b> Headlines that share an amount, or most of their words, are one story however many outlets carry it. Each signal type also counts once per call.</li>
+          <li><b>Bad words cancel good news.</b> If a headline matches <code id="negation">…</code>, its positive signals are dropped ("misses milestone", "ends partnership").</li>
+          <li><b>Market hours.</b> Stock tokens trade 24/5, Sunday 20:00 to Friday 20:00 New York time. No call opens while the market is closed, or without a price under 3 minutes old.</li>
+        </ul>
+        <h3>Signals</h3>
+        <div class="scroll"><table id="signals"><tbody></tbody></table></div>
+        <h3>Given no weight</h3>
+        <div class="scroll"><table id="noise"><tbody></tbody></table></div>
+      </section>
+
+      <section id="score">
+        <h2>Scoring</h2>
+        <p>One hour and 24 hours after a call, the token price is read again. The 1-hour reading may arrive up to 10 minutes late and the 24-hour reading up to an hour late. The result is the percentage move, with its sign flipped for SELL, so a positive number always means the call was right.</p>
+        <ul>
+          <li>A move smaller than <span id="flat">0.25</span>% either way is <b>flat</b>: neither right nor wrong.</li>
+          <li>If a horizon falls while the market is closed, it is marked <b>closed</b>.</li>
+          <li>If no fresh price arrives within the allowed delay, it is marked <b>missed</b>, never estimated.</li>
+          <li>Hit rates and averages use decided calls only, right or wrong. Nothing is removed from the record.</li>
+          <li><b>One restart, before launch.</b> On 7 Dec at 20:31 UTC the record was cleared once: 3 BUY calls (IONQ, RGTI, QUBT) had opened on headlines that were already hours old when first seen. The arrival and trigger rules above were added so that cannot happen again. The record has not been edited since.</li>
+        </ul>
+      </section>
+
+      <section id="proof">
+        <h2>Proof</h2>
+        <p id="logText">loading…</p>
+        <p>Each call has a preimage: ticker, side, price, time and the headlines used; a call made by the model also commits to its written reasoning and the model id. Its keccak256 hash is fixed at the moment of the call and is what goes on-chain. Press Check to recompute a hash in your own browser.</p>
+        <div class="scroll"><table id="proofs"><tbody><tr><td>loading…</td></tr></tbody></table></div>
+      </section>
+
+      <section id="api">
+        <h2>Open API</h2>
+        <p>Every number in the app has an endpoint. No key, no account.</p>
+        <div class="scroll"><table><tbody>
+          <tr><td><code>/api/state</code></td><td>Prices, headlines, calls, scores, chain status and the latest activity.</td></tr>
+          <tr><td><code>/api/rules</code></td><td>The rulebook in force: signals, noise patterns, limits.</td></tr>
+          <tr><td><code>/api/events</code></td><td>The activity log, newest first, up to 800 events.</td></tr>
+          <tr><td><code>/api/wallet/&lt;address&gt;</code></td><td>Quantum stock token and token balances of any address, with the block read.</td></tr>
+          <tr><td><code>/api/holders</code></td><td>Token holders rebuilt from Transfer events, after launch.</td></tr>
+          <tr><td><code>/feed.xml</code></td><td>The latest 50 calls as RSS.</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="token">
+        <h2>Token</h2>
+        <div class="ca" data-ca></div>
+        <p>The app, the feeds and the record are open to everyone. Holding the token is not required to use any of it, and it is not a share in any company or in any profit.</p>
+      </section>
+
+      <section id="checked">
+        <h2>Checked</h2>
+        <ul>
+          <li>Rule tests: 11 cases pass, including noise, option quote pages, negation, one-story dedupe, two-company headlines, old news after a restart and cooldowns.</li>
+          <li>The app's headline reader, call checker and this page use the same rule and preimage code the server runs.</li>
+          <li>Recompute any call's hash above. A record that does not match is shown as MISMATCH.</li>
+          <li>Browser flow test, 8 Dec 2026: 111 of 111 checks pass on desktop and a 375 px phone (every view, deep links, the command palette, sorting, filters, empty and error states, keyboard use, the trade panel).</li>
+          <li>Swaps, 8 Dec 2026: the exact transactions the terminal asks a wallet to sign were simulated on Robinhood Chain for eight routes (buy with ETH or USDG, sell for USDG or ETH, one and two hops). Each returned the quoted amount; without an approval, a token swap reverts, as it should.</li>
+          <li>Lighthouse on a throttled phone, 7 Dec 2026: home 95 / 100 / 100 / 100, terminal 95 / 100 / 100 / 100, docs 100 / 100 / 100 / 100 (performance, accessibility, best practices, SEO).</li>
+        </ul>
+      </section>
+
+      <section id="limits">
+        <h2>Limits and risk</h2>
+        <ul>
+          <li>A headline can be wrong, old news reworded, or already in the price. Pattern rules can misread it.</li>
+          <li>Several quantum stock tokens have almost no on-chain liquidity. Check the pool before trading anything.</li>
+          <li>The server runs the model and the guardrails and writes the record. The chain proves when a call and its reasoning were recorded, not that the model saw only what is shown; the published inputs, guardrails and preimages let you check the rest.</li>
+          <li>A language model can misread a headline or be confidently wrong. Its reasoning is published so you can judge it.</li>
+          <li>Calls made before the on-chain log goes live are never written to it later: a late timestamp would prove nothing.</li>
+          <li>Stock tokens are not available everywhere. Check the rules where you live.</li>
+          <li>Not financial advice. Not affiliated with Robinhood or any company listed.</li>
+        </ul>
+      </section>
+
+      <section id="roadmap">
+        <h2>Roadmap</h2>
+        <ul>
+          <li><b>Now.</b> Claude reads every new headline and makes the calls, with guardrails and public reasoning. The terminal swaps stock tokens on Uniswap v3 from your own wallet.</li>
+          <li><b>Next: the agent trades.</b> The agent gets its own wallet with a small, public balance and swaps stock tokens on its own calls. Every trade, position and profit or loss goes on a new dashboard page, and its wallet address is published so anyone can follow it on-chain.</li>
+          <li><b>Later.</b> Calls written on-chain to the WireLog contract as they happen, and alerts on Telegram.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/src/docs.js"></script>
+</body>
+</html>

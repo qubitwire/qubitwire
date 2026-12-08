@@ -1,0 +1,33 @@
+[Unit]
+Description=Qubitwire
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=qubitwire
+Environment=PORT=4298
+Environment=DATA_DIR=/var/lib/qubitwire
+# TOKEN_CA, LAUNCH_AT, X_URL, TG_URL, TG_TOKEN, TG_CHAT, LOG_ADDRESS, HIDE_HOLDERS
+EnvironmentFile=-/etc/qubitwire.env
+WorkingDirectory=/opt/qubitwire
+ExecStart=/usr/bin/node server/server.mjs
+Restart=always
+RestartSec=5
+MemoryMax=400M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

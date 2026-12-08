@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Qubitwire Terminal · quantum news to stock token calls</title>
+  <meta name="description" content="The Qubitwire terminal: a live quantum stock token tape, the agent's decisions and reasons, a public scorecard, holders, portfolio and alerts." />
+  <meta name="theme-color" content="#FFF6EE" />
+  <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+</head>
+<body class="qa">
+  <div class="tape" id="strip" aria-label="Quantum stock token tape"></div>
+
+  <header class="tb">
+    <a class="tb-logo" href="/" aria-label="Qubitwire home"><img src="/mark.svg" alt="" width="24" height="24" /><b>Qubitwire</b><small>Terminal</small></a>
+    <button class="cmd" type="button" data-palette aria-label="Open command bar">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+      <span class="cmd-view" id="crumb">Desk</span>
+      <span class="cmd-hint">Jump to a view, ticker, call or wallet</span>
+      <kbd>⌘K</kbd>
+    </button>
+    <a class="tb-x" href="/" data-link="x" hidden target="_blank" rel="noopener" aria-label="Qubitwire on X">X</a>
+    <a class="btn sm" href="/docs/#token" data-buy hidden target="_blank" rel="noopener">Buy</a>
+    <span class="pill-open" id="opens" hidden></span>
+    <button class="btn sm ghost" type="button" id="connect">Connect wallet</button>
+  </header>
+
+  <p class="banner" id="banner" role="status" hidden></p>
+  <div class="body">
+    <aside class="wl" id="wl" aria-label="Watchlist">
+      <div class="wl-h"><b>Watchlist</b><button type="button" class="wl-t" id="wlToggle" aria-label="Collapse watchlist" aria-expanded="true" title="Collapse  [">‹</button></div>
+      <ul id="wlList"><li class="skeleton"></li><li class="skeleton"></li><li class="skeleton"></li></ul>
+    </aside>
+    <main id="view" tabindex="-1"><div class="skeleton tall"></div></main>
+  </div>
+
+  <footer class="fb"><div class="fb-live" id="fbLive"></div><div class="ca fb-ca" data-ca></div><span class="fb-clock" id="clock"></span></footer>
+
+  <dialog class="pal" id="pal" aria-label="Command bar">
+    <input id="palQ" type="search" placeholder="Type a view, ticker, call #, headline or 0x address…" autocomplete="off" />
+    <ul id="palList" role="listbox"></ul>
+    <p class="pal-f"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>1</kbd>–<kbd>0</kbd> views <kbd>[</kbd> watchlist <kbd>esc</kbd> close</p>
+  </dialog>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

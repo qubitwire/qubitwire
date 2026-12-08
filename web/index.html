@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Qubitwire · Quantum news in, a stock call out</title>
+  <meta name="description" content="Qubitwire reads quantum computing headlines and turns them into public calls on quantum stock tokens on Robinhood Chain. Fixed rules, every call scored." />
+  <meta property="og:title" content="Qubitwire" />
+  <meta property="og:description" content="Quantum news in, a stock call out." />
+  <meta property="og:image" content="/art/w1.webp" />
+  <meta name="theme-color" content="#FFD9C2" />
+  <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+  <link rel="preload" as="image" href="/art/w1.webp" />
+</head>
+<body class="home">
+  <div class="loader" aria-hidden="true">
+    <p>Tuning the wire</p>
+    <div class="loader-line"><i></i><b></b></div>
+    <span id="count">000</span>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    <div class="layer" data-layer="0"><img src="/art/w1.webp" alt="" fetchpriority="high" /></div>
+    <div class="layer" data-layer="1"><img src="/art/w2.webp" alt="" loading="lazy" /></div>
+    <div class="layer" data-layer="2"><img src="/art/w3.webp" alt="" loading="lazy" /></div>
+    <div class="layer" data-layer="3"><img src="/art/w4.webp" alt="" loading="lazy" /></div>
+    <canvas id="motes"></canvas>
+    <div class="scrim"></div>
+  </div>
+
+  <header class="top">
+    <a class="logo" href="/"><img src="/mark.svg" alt="" width="26" height="26" />Qubitwire</a>
+    <nav>
+      <a href="/docs/">Docs</a>
+      <a href="/" data-link="x" hidden target="_blank" rel="noopener">X</a>
+      <a href="/" data-link="telegram" hidden target="_blank" rel="noopener">Telegram</a>
+      <a class="btn" href="/docs/#token" data-buy hidden target="_blank" rel="noopener">Buy</a>
+      <a class="btn" href="/app/">Open the wire</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="ch" id="wire" data-art="0" data-name="Wire">
+      <div class="copy">
+        <p class="kicker"><i class="dot"></i><span id="status">Connecting…</span></p>
+        <h1 class="split">Quantum news in.<br /><em>A stock call out.</em></h1>
+        <p class="lede">Qubitwire is an AI agent. It reads Google News headlines on ten quantum computing companies, works out whether each one should move that company's stock, and makes a public call on its stock token on Robinhood Chain. Then it grades itself.</p>
+        <div class="cta">
+          <a class="btn big" href="/app/">Open the wire</a>
+          <div class="ca" data-ca></div>
+        </div>
+      </div>
+      <aside class="panel" aria-label="Live prices">
+        <h2 class="panel-t">Quantum stock tokens <span>live</span></h2>
+        <ul class="board" id="board"><li class="skeleton"></li><li class="skeleton"></li><li class="skeleton"></li></ul>
+        <p class="panel-n">Prices: Robinhood stock token API, midpoint of bid and ask, every minute.</p>
+      </aside>
+    </section>
+
+    <section class="ch" id="headlines" data-art="1" data-name="Headlines">
+      <div class="copy">
+        <p class="kicker">02 · Headlines</p>
+        <h2 class="split">Every headline,<br /><em>tagged to one name.</em></h2>
+        <p class="lede">IonQ, Rigetti, D-Wave and seven more, checked every five minutes. Price recaps, opinion pieces, lists and law-firm ads are marked and given no weight.</p>
+      </div>
+      <aside class="panel" aria-label="Latest headlines">
+        <h2 class="panel-t">On the wire <span id="newsCount"></span></h2>
+        <ul class="feed" id="feed"><li class="skeleton"></li><li class="skeleton"></li><li class="skeleton"></li></ul>
+      </aside>
+    </section>
+
+    <section class="ch" id="call" data-art="2" data-name="Call">
+      <div class="copy">
+        <p class="kicker">03 · The call</p>
+        <h2 class="split">Enough signal<br /><em>splits the wire.</em></h2>
+        <p class="lede">Contracts, milestones and partnerships push toward buy. Offerings, probes and misses push toward sell. Fresh news adding up to +3 opens a BUY, −3 a SELL, stamped with the token price at that minute.</p>
+      </div>
+      <aside class="panel" aria-label="Latest call">
+        <h2 class="panel-t">Latest call</h2>
+        <div id="latest"><div class="skeleton tall"></div></div>
+      </aside>
+    </section>
+
+    <section class="ch night" id="score" data-art="3" data-name="Score">
+      <div class="copy">
+        <p class="kicker">04 · Scorecard</p>
+        <h2 class="split">Every call graded,<br /><em>wrong ones included.</em></h2>
+        <p class="lede">One hour and 24 hours after every call, the token price is read again. Moves under 0.25% count as flat. Nothing is removed from the record; its one pre-launch restart is written up in the docs.</p>
+      </div>
+      <aside class="panel" aria-label="Scorecard">
+        <h2 class="panel-t">Scorecard</h2>
+        <dl class="stats" id="stats"></dl>
+      </aside>
+    </section>
+
+    <section class="ch night" id="rules" data-art="3" data-name="Rules">
+      <div class="copy">
+        <p class="kicker">05 · How it decides</p>
+        <h2 class="split">A model that reasons.<br /><em>Rules that hold it.</em></h2>
+        <p class="lede">Claude Sonnet 5.5 reads each new headline on one company and decides BUY, SELL or PASS, with its reasoning in public, PASS included. Published guardrails decide what it may act on: fresh news only, one story once, cooldowns between calls. No quantum computer is making predictions.</p>
+        <div class="cta"><a class="btn big ghost" href="/docs/#rules">Read the rulebook</a></div>
+      </div>
+      <aside class="panel" aria-label="Signal weights">
+        <h2 class="panel-t">Signal weights</h2>
+        <ol class="weights" id="weights"></ol>
+      </aside>
+    </section>
+
+    <section class="ch end" id="start" data-art="0" data-name="Start">
+      <div class="copy">
+        <p class="kicker">06 · Start</p>
+        <h2 class="split">Watch the next<br /><em>call land.</em></h2>
+        <p class="lede">Follow it live in the app, add the feed to any reader, or get a browser ping the moment a call opens.</p>
+        <div class="cta">
+          <a class="btn big" href="/app/#alerts">Set up alerts</a>
+          <div class="ca" data-ca></div>
+        </div>
+        <p class="fine">Qubitwire is an AI agent reading public headlines and can be wrong. It is not financial advice. Swaps in the terminal are made only from your own wallet, signed by you. Not affiliated with Robinhood or any company listed.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dock" aria-hidden="true">
+    <ol id="chapters"></ol>
+    <span class="clock" id="clock"></span>
+    <span class="mk" data-market></span>
+  </footer>
+  <script type="module" src="/src/home.js"></script>
+</body>
+</html>
