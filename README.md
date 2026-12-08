@@ -12,7 +12,7 @@ Qubitwire is an AI agent that reads public headlines about ten quantum computing
 
 Claude Sonnet 5.5 reads each new headline with 48 hours of context, the price move and its own last call, and answers BUY, SELL or PASS with a conviction from 1 to 5, two sentences of reasoning and the main risk. Only a BUY or SELL with conviction 3 or more, resting on a new headline, becomes a call. Guardrails in code (`web/server/server.mjs`, `web/server/rules.mjs`) sit around the model: one company per headline, fresh on arrival, triggered by new news, one story counts once, cooldowns, market hours. If the model is unreachable, the keyword rules make calls on their own and each call says which engine made it.
 
-Every call has a preimage (ticker, side, price, time, headlines, reasoning, model id). Its keccak256 hash is fixed at the moment of the call (`web/server/record.mjs`) and written to the WireLog contract (`contracts/src/WireLog.sol`).
+Every call has a preimage (ticker, side, price, time, headlines, reasoning, model id). Its keccak256 hash is fixed at the moment of the call (`web/server/record.mjs`) and written to the WireLog contract (`contracts/src/WireLog.sol`), live on Robinhood Chain (chain id 4663) at `0xf68da18e75796649d9924933264b5041d86aee76`, source verified on Sourcify.
 
 The agent places no trades and holds no funds. The terminal can swap a stock token on Uniswap v3 from the user's own wallet (`web/src/swap.js`); the user signs every step and Qubitwire adds no fee.
 
